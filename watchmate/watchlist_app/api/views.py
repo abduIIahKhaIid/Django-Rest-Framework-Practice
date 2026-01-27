@@ -108,6 +108,7 @@ class UserReview(generics.ListCreateAPIView):
     
     
 class WatchListAV(APIView):
+    permission_classes = [IsAdminOrReadOnly]
     def get(self, request):
         watchlists = WatchList.objects.all()
         serializer = WatchListSerializer(watchlists, many=True)
@@ -225,7 +226,7 @@ class ReviewList(generics.ListCreateAPIView):
     # throttle_scope = 'review-list'
     # filter_backends = [DjangoFilterBackend]
     # filterset_fields = ['review_user__username', 'active']
-    pagination_class = ReviewListPagination
+    # pagination_class = ReviewListPagination
     
     filter_backends = [filters.SearchFilter]
     search_fields = ['review_user__username', 'active']
@@ -239,7 +240,8 @@ class ReviewList(generics.ListCreateAPIView):
 class ReviewCreate(generics.CreateAPIView):
     serializer_class = ReviewSerializer
     queryset = Review.objects.all()
-    throttle_classes = [ReviewCreateThrottle]
+    # throttle_classes = [ReviewCreateThrottle]
+    permission_classes = [IsAuthenticated]
     
     def perform_create(self, serializer):
         pk = self.kwargs.get('pk')
@@ -288,3 +290,4 @@ class ReviewDetails(generics.RetrieveUpdateDestroyAPIView):
 class StreamPlatformVS(viewsets.ModelViewSet):
     queryset = StreamPlatform.objects.all()
     serializer_class = StreamPlatformSerializer
+    permission_classes = [IsAdminOrReadOnly]
