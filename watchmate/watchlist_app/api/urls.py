@@ -1,7 +1,7 @@
 from django.urls import path, include
 from .views import (WatchListAV, WatchListDetailAV, StreamPlatformAV, 
                     StreamPlatformDetailsAV, ReviewList, ReviewDetails,
-                    ReviewCreate, StreamPlatformVS )
+                    ReviewCreate, StreamPlatformVS, UserReview )
 from rest_framework.routers import DefaultRouter
 
 router = DefaultRouter()
@@ -22,4 +22,5 @@ urlpatterns = [
     path("<int:pk>/review/", ReviewList.as_view(), name="review_list"),
     path("review/<int:pk>/", ReviewDetails.as_view(), name="review_details"),
     path("<int:pk>/review-create/", ReviewCreate.as_view(), name="review_create"),
+    path("reviews/", UserReview.as_view(), name="user-review-details"),
 ]

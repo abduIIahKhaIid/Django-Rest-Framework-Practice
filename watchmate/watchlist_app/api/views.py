@@ -10,8 +10,23 @@ from django.shortcuts import get_object_or_404
 from rest_framework.validators import ValidationError
 from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from .permissions import IsAdminOrReadOnly, ReviewUserOrReadOnly
+from rest_framework.throttling import UserRateThrottle, AnonRateThrottle, ScopedRateThrottle
+from .throttling import ReviewCreateThrottle, ReviewListThrottle
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import filters
+from .pagination import ReviewListPagination
 
 
+
+class UserReview(generics.ListCreateAPIView):
+    queryset = Review.objects.all()
+    serializer_class = ReviewSerializer
+
+    
+    def get_queryset(self):
+        # username = self.kwargs['username']
+        username = self.request.query_params.get('username')
+        return Review.objects.filter(review_user__username=username)
 
 # class MovieListAV(APIView):
 #     def get(self, request):
@@ -204,7 +219,17 @@ class ReviewList(generics.ListCreateAPIView):
     # queryset = Review.objects.all()
     serializer_class = ReviewSerializer
     # permission_classes = [IsAdminOrReadOnly]
-    permission_classes = [IsAuthenticated]    
+    # permission_classes = [IsAuthenticated]    
+    # throttle_classes = [UserRateThrottle, AnonRateThrottle]
+    # throttle_classes = [ReviewListThrottle]
+    # throttle_scope = 'review-list'
+    # filter_backends = [DjangoFilterBackend]
+    # filterset_fields = ['review_user__username', 'active']
+    pagination_class = ReviewListPagination
+    
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['review_user__username', 'active']
+    
     def get_queryset(self):
         pk = self.kwargs['pk']
         movie = WatchList.objects.get(pk=pk)
@@ -214,6 +239,7 @@ class ReviewList(generics.ListCreateAPIView):
 class ReviewCreate(generics.CreateAPIView):
     serializer_class = ReviewSerializer
     queryset = Review.objects.all()
+    throttle_classes = [ReviewCreateThrottle]
     
     def perform_create(self, serializer):
         pk = self.kwargs.get('pk')
@@ -236,7 +262,9 @@ class ReviewDetails(generics.RetrieveUpdateDestroyAPIView):
     queryset = Review.objects.all()
     serializer_class = ReviewSerializer
     permission_classes = [ReviewUserOrReadOnly]
-    
+    # throttle_classes = [UserRateThrottle, AnonRateThrottle]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = 'review-detail'
     
 # class StreamPlatformVS(viewsets.ViewSet):
 #     def list(self, request):
