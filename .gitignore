@@ -4,6 +4,7 @@ venv/
 env/
 ENV/
 .venv
+.menv/
 
 # Python
 __pycache__/
